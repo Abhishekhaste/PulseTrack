@@ -1,1 +1,2 @@
 Baseline health check script verified.
+Checked port 8080 note.
