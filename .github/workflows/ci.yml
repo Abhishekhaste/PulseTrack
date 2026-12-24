@@ -1,0 +1,27 @@
+name: PulseTrack CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check required files and executable bit
+        run: |
+          test -f check.sh
+          test -f health.txt
+          test -f README.md
+          test -x check.sh
+
+      - name: Validate shell syntax
+        run: bash -n check.sh
+
+      - name: Run health check script
+        run: ./check.sh
