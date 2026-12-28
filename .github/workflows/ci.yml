@@ -25,3 +25,26 @@ jobs:
 
       - name: Run health check script
         run: ./check.sh
+      - name: Check shell and Python syntax
+        run: |
+          bash -n check.sh
+          python3 -m py_compile app/server.py
+      - name: Smoke test app and /health on fresh Ubuntu runner
+        env:
+          PORT: "8080"
+          APP_VERSION: "0.2.0"
+          HEALTH_URL: "http://127.0.0.1:8080/health"
+          REQUIRE_HTTP: "1"
+        run: |
+          python3 app/server.py > /tmp/server.log 2>&1 &
+          SERVER_PID=$!
+          trap 'kill "$SERVER_PID" 2>/dev/null || true; wait "$SERVER_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do
+            if curl -fsS "$HEALTH_URL" >/dev/null 2>&1; then
+              break
+            fi
+            sleep 0.5
+          done
+          curl -fsS http://127.0.0.1:8080/titles
+          echo ""
+          ./check.sh
